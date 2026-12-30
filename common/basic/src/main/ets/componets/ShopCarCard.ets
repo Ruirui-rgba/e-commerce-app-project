@@ -39,19 +39,24 @@ export struct Shopcard{
       }
     }
   }
-  aboutToAppear(): void {
+  private readonly refreshCart: () => void = () => {
+    ShopCarList()
+      .then((value)=>{
+        this.shopcar=value
+        this.ifselecrt=true
+      })
+  }
 
-    emitter.on({eventId:2}, ()=>{
-      ShopCarList()
-        .then((value)=>{
-          this.shopcar=value
-          this.ifselecrt=true
-        })
-    })
+  aboutToAppear(): void {
+    emitter.on({eventId:2}, this.refreshCart)
     ShopCarList()
       .then((value)=>{
         this.shopcar=value
       })
+  }
+
+  aboutToDisappear(): void {
+    emitter.off(2, this.refreshCart)
   }
   // @Builder
   // Inrow(shop:ShopCar){

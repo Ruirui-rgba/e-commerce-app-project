@@ -11,23 +11,23 @@ export struct MyOrderCardAll{
   @State pageSize:number=6
   @State canscroller:boolean=true
 
-  aboutToAppear(): void {
-    emitter.on({eventId:4},()=>{
-      GetShopOrderList(this.status,this.pageNum,this.pageSize)
-        .then((value)=>{
-          this.OrderList=value.list
-          if (this.pageNum>=value.totalPage) {
-            this.canscroller=false
-          }
-        })
-    })
-     GetShopOrderList(this.status,this.pageNum,this.pageSize)
+  private readonly refreshOrders: () => void = () => {
+    GetShopOrderList(this.status,this.pageNum,this.pageSize)
       .then((value)=>{
         this.OrderList=value.list
         if (this.pageNum>=value.totalPage) {
           this.canscroller=false
         }
       })
+  }
+
+  aboutToAppear(): void {
+    emitter.on({eventId:4}, this.refreshOrders)
+    this.refreshOrders()
+  }
+
+  aboutToDisappear(): void {
+    emitter.off(4, this.refreshOrders)
   }
 
   getmore(){
